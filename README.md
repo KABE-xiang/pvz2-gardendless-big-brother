@@ -212,6 +212,7 @@ Compress-Archive -Path pack.json, js, jsons -DestinationPath MGP-BigBrother.zip 
 - **@YENIHCAM** —— 原模组中迷彩机枪 mgp 的三行平射思路
 - **MegaElementalGatling 模组** —— 全息投影与材质代码参考
 - **南Garden 与 Gardendless 团队** —— 游戏本体
+- **DeepSeek Harness** —— 本模组大部分代码由 DeepSeek Harness 提供与协助编写
 
 ---
 
