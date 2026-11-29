@@ -1,0 +1,24 @@
+{
+  "objects": [
+    {
+      "aliases": [
+        "pea_goo_pf_nodmg"
+      ],
+      "objclass": "ProjectileType",
+      "objdata": {
+        "ProjectileBasedOn": "pea_goo_pf",
+        "Props": "RTID(pea_goo_pf_nodmg@ProjectileProps)"
+      }
+    },
+    {
+      "aliases": [
+        "pea_sling_0_stun"
+      ],
+      "objclass": "ProjectileType",
+      "objdata": {
+        "ProjectileBasedOn": "pea_sling_0",
+        "Props": "RTID(pea_sling_0_stun@ProjectileProps)"
+      }
+    }
+  ]
+}

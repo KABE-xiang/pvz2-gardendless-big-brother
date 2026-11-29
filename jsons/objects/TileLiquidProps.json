@@ -1,0 +1,17 @@
+{
+ "objects": [
+  {
+   "aliases": [
+    "goo_slowonly"
+   ],
+   "objclass": "TileLiquidProperties",
+   "objdata": {
+    "PoisonDPS": 0.001,
+    "SapflingDuration": 120,
+    "LifeSpan": 5,
+    "Priority": 4,
+    "Rect": "RTID(TileDefaultRect@RectangleProps)"
+   }
+  }
+ ]
+}

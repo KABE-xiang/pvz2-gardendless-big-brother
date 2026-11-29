@@ -1,0 +1,257 @@
+{
+  "objects": [
+    {
+      "aliases": [
+        "megagatling"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "PeaType": "pea",
+        "PeaTypePlantfood": "pea",
+        "PlantfoodPeaCount": 180,
+        "ChanceToPlantfood": 0.1,
+        "EvolutionRecipes": [
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "peacommando",
+            "TargetPlantType": "peacommando_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "skyshooter",
+            "TargetPlantType": "skyshooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "snappea",
+            "TargetPlantType": "snappea_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "firepeashooter",
+            "TargetPlantType": "firepeashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "poisonpeashooter",
+            "TargetPlantType": "poisonpeashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "snowpea",
+            "TargetPlantType": "snowpea_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "primalpeashooter",
+            "TargetPlantType": "primalpeashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "electricpeashooter",
+            "TargetPlantType": "electricpeashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "threepeater",
+            "TargetPlantType": "threepeater_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "shadowpeashooter",
+            "TargetPlantType": "shadowpeashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "repeater",
+            "TargetPlantType": "repeater_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "splitpea",
+            "TargetPlantType": "splitpea_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "slingpea",
+            "TargetPlantType": "slingpea_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "peapod",
+            "TargetPlantType": "peapod_mgp"
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "seashooter",
+            "TargetPlantType": "seashooter_mgp",
+            "MaxCount": 1
+          },
+          {
+            "Name": "mgp_evolution",
+            "OtherPlantType": "gatling",
+            "TargetPlantType": "gatling_mgp",
+            "MaxCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "skyshooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "PlantfoodPeaCount": 180,
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "snowpea_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "PeaTypePlantfood": "pea_snow",
+        "PlantfoodPeaCount": 180,
+        "PlantfoodFreezeDuration": 5,
+        "PlantfoodChillDuration": 5,
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "slingpea_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1,
+        "PeaType": "pea_sling_0_stun"
+      }
+    },
+    {
+      "aliases": [
+        "poisonpeashooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "peacommando_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "snappea_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.15
+      }
+    },
+    {
+      "aliases": [
+        "shadowpeashooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "firepeashooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "primalpeashooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1,
+        "PlantfoodPeaCount": 90
+      }
+    },
+    {
+      "aliases": [
+        "peapod_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1
+      }
+    },
+    {
+      "aliases": [
+        "gatling_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0
+      }
+    },
+    {
+      "aliases": [
+        "repeater_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.2,
+        "PlantfoodPeaCount": 300
+      }
+    },
+    {
+      "aliases": [
+        "seashooter_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.2
+      }
+    },
+    {
+      "aliases": [
+        "threepeater_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.3
+      }
+    },
+    {
+      "aliases": [
+        "splitpea_mgp"
+      ],
+      "objclass": "PlantProperties",
+      "objdata": {
+        "ChanceToPlantfood": 0.1,
+        "ChanceToPlantfoodBack": 0.2
+      }
+    }
+  ]
+}

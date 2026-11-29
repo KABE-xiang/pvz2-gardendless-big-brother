@@ -1,0 +1,52 @@
+{
+  "objects": [
+    {
+      "aliases": [
+        "pea_goo_pf_nodmg"
+      ],
+      "objclass": "ProjectileProperties",
+      "objdata": {
+        "Damage": 200,
+        "LeapBackDistance": 2,
+        "Size": {
+          "w": 160,
+          "h": 160
+        },
+        "TileLiquidType": "goo_slowonly",
+        "Poison": {
+          "DPS": 0,
+          "Duration": 5
+        },
+        "ZombieSpeedStacked": {
+          "SpeedMult": 0.85,
+          "Duration": 120
+        }
+      }
+    },
+    {
+      "aliases": [
+        "pea_sling_0_stun"
+      ],
+      "objclass": "ProjectileProperties",
+      "objdata": {
+        "Damage": 20,
+        "StunDuration": 1,
+        "YellowIgnitedType": "pea_sling_0_flame_yellow",
+        "BlueIgnitedType": "pea_sling_0_flame_blue",
+        "SplashDamage": [
+          {
+            "Damage": 10,
+            "Range": {
+              "w": 1.5,
+              "h": 1
+            }
+          }
+        ],
+        "Size": {
+          "w": 16,
+          "h": 16
+        }
+      }
+    }
+  ]
+}

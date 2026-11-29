@@ -1,0 +1,14 @@
+{
+ "objects": [
+  {
+   "objclass": "TileLiquidType",
+   "aliases": [
+    "goo_slowonly"
+   ],
+   "objdata": {
+    "Properties": "RTID(goo_slowonly@TileLiquidProps)",
+    "TileLiquidBasedOn": "goo"
+   }
+  }
+ ]
+}
