@@ -3,7 +3,7 @@
 // Hologram/material code adapted from MegaElementalGatling mod (v1.35.32).
 
 export async function setup(ctx) {
-  const PACK_VERSION = "1.5.0"; // keep in sync with pack.json
+  const PACK_VERSION = "1.9.2"; // keep in sync with pack.json
   const logAt = (level, message) => {
     try { ctx.log[level]?.(message); } catch { /* ignore */ }
   };
@@ -4609,6 +4609,19 @@ function chooseNativeGatlingPlantfoodProjectile() {
     { key: "split", master: 225, minion: 61 },
     { key: "threepeater", master: 222, minion: 17 },
   ];
+  // v1.7.0: these plants no longer break the "only the big brother and his
+  // minions" condition — sun producers, Torchwood and the Pea Vine base.
+  const SUN_PLANT_IDS = new Set([1, 24, 25, 27, 109, 132, 146, 147, 152]);
+  const COMPANION_IDS = new Set([49, 14]); // Torchwood, Pea Vine
+  const isCompanionPlant = (plant) => {
+    try {
+      const id = Number(plant?.ID);
+      if (COMPANION_IDS.has(id) || SUN_PLANT_IDS.has(id)) return true;
+      if (plant?.family_str === "Sun") return true;
+    } catch { /* ignore */ }
+    return false;
+  };
+
   const PEASHOOTER_INTERVAL = 1.35;
   const PEASHOOTER_INTERVAL_ADD = 0.15;
   const FAMILY_SPEED_SCALE = 1 / 1.4;
@@ -4699,7 +4712,8 @@ function chooseNativeGatlingPlantfoodProjectile() {
       for (const fam of FAMILY_DEFS) familyState.set(fam.key, { on: false, solo: false });
       return;
     }
-    const total = plants.length;
+    let total = 0;
+    for (const p of plants) if (!isCompanionPlant(p)) total++;
     const byId = new Map();
     for (const p of plants) {
       const id = Number(p?.ID);
@@ -4917,8 +4931,12 @@ function chooseNativeGatlingPlantfoodProjectile() {
   //     marked pea answers `false` and applies its own damage, which lets it
   //     keep flying:
   //       · fire   — 30% of the fire minion's normal peas are fired as
-  //                  pea_flame_blue, and every pea pierces 1-2 small/medium
-  //                  zombies (a large one stops it, normal hit + pop).
+  //                  pea_flame_blue, every pea splashes 0.5 grid and
+  //                  pierces 1-2 small/medium zombies (large stops it), and
+  //                  every 5th shot is a fireball (2.5x damage, 1-grid
+  //                  splash, pierces until a large zombie). The solo bonus
+  //                  adds +1 pierce; during the haste window all peas are
+  //                  blue. All numbers live in FIRE_BALANCE below.
   //       · primal — pea toughness: 40 (60 while the solo damage buff is
   //                  up). A hit costs the zombie's size (mini 0 / medium 20
   //                  / large 50); at 0 the pea pops. One damage roll per
@@ -4927,10 +4945,34 @@ function chooseNativeGatlingPlantfoodProjectile() {
   //                  (detectEnemySplit is forced to Left && Right) and its
   //                  pea bounces back to the right at the left edge.
   // ------------------------------------------------------------------
+  // Split pea bounce tuning: the back pea, after bouncing off the left edge,
+  // hits harder and keeps piercing for a while.
+  const SPLIT_BALANCE = {
+    bounceDamageMult: 1.5,
+    bouncePierce: 2,
+  };
+
   const FIRE_MINION_ID = 16;
   const PRIMAL_MINION_ID = 18;
   const SPLIT_MINION_ID = 61;
-  const BLUE_FLAME_CHANCE = 0.3;
+  // v1.9.0: while the ice MGP (219) is on the lawn, frozen zombies take
+  // extra damage from everything.
+  const ICE_MGP_ID = 219;
+  const ICE_BALANCE = { frozenDamageMult: 1.25 };
+  // ---- fire balance table (tune here, everything else follows) --------
+  const FIRE_BALANCE = {
+    shotCounterMod: 5,        // every Nth normal shot becomes a fireball
+    fireballDamageMult: 2.5,  // fireball damage multiplier
+    fireballPierce: 999,      // fireball keeps flying until a large zombie
+    fireballSplashRadius: 1.0,// fireball splash radius, in grid cells
+    fireballSplashRatio: 0.6, // fireball splash damage ratio
+    fireballScale: 1.7,       // visual size of the fireball pea
+    normalSplashRadius: 0.5,  // normal pea splash radius
+    normalSplashRatio: 0.45,  // normal pea splash ratio
+    soloPierceBonus: 1,       // extra pierce while the solo +20% buff is up
+    blueChance: 0.3,          // blue flame roll on a normal shot
+    hasteBlueChance: 1,       // blue flame roll during the 5s haste window
+  };
   const ZombieCls =
     engine.getClassByName?.("Zombie") ??
     getEngineModuleExport("chunks:///_virtual/Zombie.ts", "Zombie");
@@ -4956,6 +4998,40 @@ function chooseNativeGatlingPlantfoodProjectile() {
     try { pea.onZombieHit?.(zombie); } catch { /* ignore */ }
   };
 
+  // Fire splash: every pea that lands (pierce hit, stop hit or fireball) also
+  // burns the zombies around the impact point in the same lane. Targets are
+  // added to the pea's hit set so a single pea never damages one zombie twice.
+  const fireSplash = (pea, zombie, state) => {
+    try {
+      const isFireball = state?.fireball === true;
+      const radius = Number.isFinite(Number(state?.radius))
+        ? Number(state.radius)
+        : (isFireball ? FIRE_BALANCE.fireballSplashRadius : FIRE_BALANCE.normalSplashRadius);
+      const ratio = Number.isFinite(Number(state?.ratio))
+        ? Number(state.ratio)
+        : (isFireball ? FIRE_BALANCE.fireballSplashRatio : FIRE_BALANCE.normalSplashRatio);
+      const baseDamage = Number(pea?.damage);
+      if (!Number.isFinite(baseDamage) || baseDamage <= 0) return;
+      if (typeof ZombieDamageDetails !== "function") return;
+      const lane = zombie?.inLane ?? zombie?.inLnC?.inLane;
+      const pool = lane?.zombiePool?.() ?? [];
+      if (!pool.length) return;
+      const zx = Number(zombie?._worldPositionX ?? zombie?.node?.worldPosition?.x);
+      if (!Number.isFinite(zx)) return;
+      const reach = (Number(Square?.SquareWidth) || 80) * radius;
+      for (const other of pool) {
+        if (!other || other === zombie || other.dead) continue;
+        if (state.hit.has(other)) continue;
+        const ox = Number(other._worldPositionX ?? other.node?.worldPosition?.x);
+        if (!Number.isFinite(ox) || Math.abs(ox - zx) > reach) continue;
+        state.hit.add(other);
+        try {
+          other.dealDamage(new ZombieDamageDetails(baseDamage * ratio));
+        } catch { /* ignore */ }
+      }
+    } catch { /* ignore */ }
+  };
+
   if (PeashooterPlant?.prototype) {
     safeWrapMethod(ctx, {
       target: PeashooterPlant.prototype,
@@ -4966,22 +5042,46 @@ function chooseNativeGatlingPlantfoodProjectile() {
         const isMinion = id === FIRE_MINION_ID || id === PRIMAL_MINION_ID;
         const normalShot = thisArg?.fooding !== true;
         let shotArgs = args;
+        let isFireball = false;
         try {
-          if (id === FIRE_MINION_ID && normalShot && familyBuff("fire").on &&
-              Math.random() < BLUE_FLAME_CHANCE) {
-            shotArgs = Array.from(args);
-            while (shotArgs.length < 3) shotArgs.push(undefined);
-            shotArgs[2] = "pea_flame_blue";
+          if (id === FIRE_MINION_ID && normalShot && familyBuff("fire").on) {
+            const shots = (Number(thisArg.__mgpFireShots) || 0) + 1;
+            thisArg.__mgpFireShots = shots;
+            isFireball = FIRE_BALANCE.shotCounterMod > 0 && shots % FIRE_BALANCE.shotCounterMod === 0;
+            const blueChance = hasteActive("fire")
+              ? FIRE_BALANCE.hasteBlueChance
+              : FIRE_BALANCE.blueChance;
+            if (isFireball || blueChance >= 1 || Math.random() < blueChance) {
+              shotArgs = Array.from(args);
+              while (shotArgs.length < 3) shotArgs.push(undefined);
+              shotArgs[2] = "pea_flame_blue";
+            }
           }
-        } catch { shotArgs = args; }
+        } catch { shotArgs = args; isFireball = false; }
         const result = callNext(...shotArgs);
         try {
           if (isMinion && normalShot && result && typeof result.then === "function") {
             result.then((pea) => {
               if (!pea) return;
               if (id === FIRE_MINION_ID && familyBuff("fire").on) {
-                // "randomly 1-2 small/medium zombies"
-                pea.__mgpPierce = { left: 1 + (Math.random() < 0.5 ? 0 : 1), hit: new Set() };
+                const solo = familyBuff("fire").solo;
+                const baseLeft = 1 + (Math.random() < 0.5 ? 0 : 1) +
+                  (solo ? FIRE_BALANCE.soloPierceBonus : 0);
+                pea.__mgpPierce = {
+                  left: isFireball ? FIRE_BALANCE.fireballPierce : baseLeft,
+                  hit: new Set(),
+                  fireball: isFireball,
+                  splash: true,
+                };
+                if (isFireball) {
+                  try {
+                    const dmg = Number(pea.damage);
+                    if (Number.isFinite(dmg) && typeof pea.setDamage === "function") {
+                      pea.setDamage(dmg * FIRE_BALANCE.fireballDamageMult);
+                    }
+                    pea.scale = FIRE_BALANCE.fireballScale;
+                  } catch { /* ignore */ }
+                }
               } else if (id === PRIMAL_MINION_ID && familyBuff("primal").on) {
                 pea.__mgpTough = { left: familyBuff("primal").solo ? 60 : 40, hit: new Set() };
               }
@@ -5011,6 +5111,14 @@ function chooseNativeGatlingPlantfoodProjectile() {
         const speed = Math.abs(Number(pea.linearVelocity?.x)) || 8;
         pea.linearVelocity = new Vec2(speed, vy);
         pea.bodyLinearVelocity = 0;
+        // v1.7.0: the bounced pea hits harder and pierces on the way back.
+        try {
+          const dmg = Number(pea.damage);
+          if (Number.isFinite(dmg) && typeof pea.setDamage === "function") {
+            pea.setDamage(dmg * SPLIT_BALANCE.bounceDamageMult);
+          }
+          pea.__mgpPierce = { left: SPLIT_BALANCE.bouncePierce, hit: new Set(), splash: false };
+        } catch { /* ignore */ }
         bouncePeas.delete(pea);
         logAt("info", "splitpea_mgp back pea bounced at the left edge");
       } catch {
@@ -5069,11 +5177,13 @@ function chooseNativeGatlingPlantfoodProjectile() {
           const size = zombieSizeClass(thisArg);
           if (pierce) {
             if (size === "large" || pierce.left <= 0) {
+              if (pierce.splash) fireSplash(pea, thisArg, pierce); // splash on the stop hit
               pea.__mgpPierce = null;
               return callNext(...args); // normal hit, then the pea pops
             }
             hitSet.add(thisArg);
             applyPeaDamage(pea, thisArg);
+            if (pierce.splash) fireSplash(pea, thisArg, pierce);
             pierce.left -= 1;
             return false; // keep flying
           }
@@ -5089,6 +5199,29 @@ function chooseNativeGatlingPlantfoodProjectile() {
         } catch {
           return callNext(...args);
         }
+      },
+    });
+  }
+
+  // ---------------------------------------------------- 冻结易伤
+  if (ZombieCls?.prototype && typeof ZombieCls.prototype.dealDamage === "function") {
+    safeWrapMethod(ctx, {
+      target: ZombieCls.prototype,
+      methodName: "dealDamage",
+      priority: 1006,
+      handler({ thisArg, args, callNext }) {
+        try {
+          const details = args?.[0];
+          if (details && details.__mgpFrozenScaled !== true &&
+              typeof details.setDamage === "function" &&
+              typeof details.damage === "number" &&
+              Number(thisArg?.freeze) > 0 &&
+              hasAlivePlant(ICE_MGP_ID)) {
+            details.__mgpFrozenScaled = true;
+            details.setDamage(details.damage * ICE_BALANCE.frozenDamageMult);
+          }
+        } catch { /* ignore */ }
+        return callNext(...args);
       },
     });
   }
